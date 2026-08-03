@@ -16,6 +16,7 @@ final class PublicSiteServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/public-site.php', 'public-site');
+        $this->configurePagesRouting();
 
         $this->app->singleton(PublicSiteMenuRegistry::class);
     }
@@ -56,10 +57,17 @@ final class PublicSiteServiceProvider extends ServiceProvider
             return;
         }
 
-        config()->set(
-            'pages.public_site.enabled',
-            (bool) config('public-site.pages.public_site_enabled', true),
-        );
+        $layout = config('public-site.pages.layout');
+
+        if ((! is_string($layout) || $layout === '')
+            && (bool) config('public-site.pages.use_niva_template_layout', true)
+            && view()->exists('niva-template::components.public-layout')) {
+            $layout = 'niva-template::public-layout';
+        }
+
+        if (is_string($layout) && $layout !== '') {
+            config()->set('pages.public_site.layout', $layout);
+        }
 
         if (is_string(config('pages.public_site.subject.model'))
             && config('pages.public_site.subject.model') !== '') {
@@ -76,6 +84,26 @@ final class PublicSiteServiceProvider extends ServiceProvider
         if (is_string($subjectModel) && $subjectModel !== '' && class_exists($subjectModel)) {
             config()->set('pages.public_site.subject.model', $subjectModel);
         }
+    }
+
+    private function configurePagesRouting(): void
+    {
+        if (! (bool) config('public-site.enabled', true)) {
+            return;
+        }
+
+        config()->set(
+            'pages.public_site.enabled',
+            (bool) config('public-site.pages.public_site_enabled', true),
+        );
+        config()->set(
+            'pages.public_site.route.enabled',
+            (bool) config('public-site.pages.route_enabled', true),
+        );
+        config()->set(
+            'pages.public_site.content_route.enabled',
+            (bool) config('public-site.pages.content_route_enabled', false),
+        );
     }
 
     private function registerPagesPanels(): void

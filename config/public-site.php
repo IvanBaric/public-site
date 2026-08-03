@@ -12,8 +12,12 @@ return [
 
     'pages' => [
         'public_site_enabled' => true,
+        'route_enabled' => true,
+        'content_route_enabled' => false,
         'subject_model' => null,
         'use_velora_organization' => true,
+        'layout' => null,
+        'use_niva_template_layout' => true,
     ],
 
     'menu' => [

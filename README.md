@@ -38,4 +38,4 @@ Render the default user menu inside a Livewire-aware public header:
 
 Host applications may add menu items and Pages management panels in `config/public-site.php`. Database configuration never accepts arbitrary PHP or Blade paths; package integrations remain registered in code/config.
 
-The package preserves an explicitly configured `pages.public_site.subject.model`. When that value is empty, the Starter preset automatically uses the configured Velora Organization model; a host may override or disable that fallback in `public-site.pages`.
+The package enables the main Pages public route and preserves an explicitly configured `pages.public_site.subject.model`. When that value is empty, the Starter preset automatically uses the configured Velora Organization model. When Niva Template is installed, its public layout is selected automatically. A host may override or disable each fallback in `public-site.pages`.

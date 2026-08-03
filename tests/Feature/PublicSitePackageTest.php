@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use IvanBaric\PublicSite\Actions\UpdateCurrentUserPasswordAction;
 use IvanBaric\PublicSite\Events\PasswordChanged;
@@ -32,6 +33,8 @@ beforeEach(function (): void {
 
 it('registers the reusable Pages management panels', function (): void {
     expect(config('pages.public_site.enabled'))->toBeTrue()
+        ->and(config('pages.public_site.route.enabled'))->toBeTrue()
+        ->and(Route::has('pages.public.show'))->toBeTrue()
         ->and(config('pages.public_management.enabled'))->toBeTrue()
         ->and(config('pages.public_management.panels.pages.event'))->toBe('pages-open-public-page-structure')
         ->and(config('pages.public_management.panels.archive.component'))->toBeString()
