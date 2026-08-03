@@ -83,7 +83,7 @@ return [
             'name' => 'Denominazione completa', 'legal_form' => 'Forma giuridica', 'address' => 'Sede legale', 'tax_id' => 'Codice fiscale', 'vat_id' => 'Partita IVA', 'registry' => 'Registro', 'registration_number' => 'Numero di registrazione', 'authority' => 'Autorità competente', 'email' => 'Email', 'phone' => 'Telefono', 'privacy_email' => 'Contatto privacy', 'complaints_email' => 'Contatto reclami',
         ],
     ],
-    'menu' => ['administration' => 'Amministrazione', 'user_menu' => 'Menu utente', 'pages' => 'Pagine', 'archive' => 'Archivio', 'account' => 'Il mio account'],
+    'menu' => ['administration' => 'Amministrazione', 'user_menu' => 'Menu utente', 'pages' => 'Pagine', 'archive' => 'Archivio', 'account' => 'Il mio account', 'logout' => 'Esci'],
     'password' => [
         'title' => 'Cambia password', 'description' => 'Aggiorna la password usata per accedere al tuo account.', 'current' => 'Password attuale', 'new' => 'Nuova password', 'confirmation' => 'Conferma la nuova password', 'save' => 'Salva password', 'saved' => 'La password è stata modificata.', 'current_invalid' => 'La password attuale non è corretta.', 'rate_limited' => 'Troppi tentativi. Riprova tra un minuto.',
     ],

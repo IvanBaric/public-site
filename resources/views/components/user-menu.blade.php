@@ -46,6 +46,16 @@
                             </button>
                         @endif
                     @endforeach
+
+                    @if (\Illuminate\Support\Facades\Route::has('logout'))
+                        <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                            @csrf
+                            <button type="submit" class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                                <flux:icon icon="arrow-left-start-on-rectangle" class="size-4 shrink-0 text-zinc-400" />
+                                <span>{{ __('public-site::public-site.menu.logout') }}</span>
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </details>
         </div>
@@ -91,6 +101,17 @@
                         </flux:menu.item>
                     @endif
                 @endforeach
+
+                @if (\Illuminate\Support\Facades\Route::has('logout'))
+                    <flux:menu.separator />
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <flux:menu.item as="button" type="submit" icon="arrow-left-start-on-rectangle" class="w-full cursor-pointer">
+                            {{ __('public-site::public-site.menu.logout') }}
+                        </flux:menu.item>
+                    </form>
+                @endif
             </flux:menu>
         </flux:dropdown>
     @endif

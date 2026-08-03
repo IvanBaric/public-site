@@ -104,6 +104,7 @@ return [
         'pages' => 'Stranice',
         'archive' => 'Arhiva',
         'account' => 'Moj račun',
+        'logout' => 'Odjava',
     ],
     'password' => [
         'title' => 'Promijeni lozinku',

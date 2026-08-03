@@ -104,6 +104,7 @@ return [
         'pages' => 'Pages',
         'archive' => 'Archive',
         'account' => 'My account',
+        'logout' => 'Sign out',
     ],
     'password' => [
         'title' => 'Change password',

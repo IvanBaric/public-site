@@ -83,7 +83,7 @@ return [
             'name' => 'Vollständiger Name', 'legal_form' => 'Rechtsform', 'address' => 'Sitz und Anschrift', 'tax_id' => 'Steuernummer', 'vat_id' => 'Umsatzsteuer-ID', 'registry' => 'Register', 'registration_number' => 'Registernummer', 'authority' => 'Zuständige Behörde', 'email' => 'E-Mail', 'phone' => 'Telefon', 'privacy_email' => 'Datenschutzkontakt', 'complaints_email' => 'Beschwerdekontakt',
         ],
     ],
-    'menu' => ['administration' => 'Verwaltung', 'user_menu' => 'Benutzermenü', 'pages' => 'Seiten', 'archive' => 'Archiv', 'account' => 'Mein Konto'],
+    'menu' => ['administration' => 'Verwaltung', 'user_menu' => 'Benutzermenü', 'pages' => 'Seiten', 'archive' => 'Archiv', 'account' => 'Mein Konto', 'logout' => 'Abmelden'],
     'password' => [
         'title' => 'Passwort ändern', 'description' => 'Aktualisieren Sie das Passwort für Ihr Konto.', 'current' => 'Aktuelles Passwort', 'new' => 'Neues Passwort', 'confirmation' => 'Neues Passwort bestätigen', 'save' => 'Passwort speichern', 'saved' => 'Ihr Passwort wurde geändert.', 'current_invalid' => 'Das aktuelle Passwort ist falsch.', 'rate_limited' => 'Zu viele Versuche. Bitte versuchen Sie es in einer Minute erneut.',
     ],

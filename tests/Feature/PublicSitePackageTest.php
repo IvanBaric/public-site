@@ -143,7 +143,9 @@ it('compiles public user menu actions into valid browser expressions', function 
     expect($html)
         ->not->toContain('@js(')
         ->toContain('Livewire.dispatch(')
-        ->toContain('pages-open-public-management');
+        ->toContain('pages-open-public-management')
+        ->toContain('Sign out')
+        ->toContain(route('logout'));
 });
 
 it('preserves a host configured public subject model', function (): void {
