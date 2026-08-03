@@ -129,6 +129,23 @@ it('provides the public user menu alias expected by reusable templates', functio
         ->toBe('public-site::components.user-menu');
 });
 
+it('compiles public user menu actions into valid browser expressions', function (): void {
+    $user = PublicSiteTestUser::query()->create([
+        'name' => 'Test User',
+        'email' => 'menu@example.com',
+        'password' => Hash::make('password'),
+    ]);
+
+    $this->actingAs($user);
+
+    $html = Blade::render('<x-public-user-menu />');
+
+    expect($html)
+        ->not->toContain('@js(')
+        ->toContain('Livewire.dispatch(')
+        ->toContain('pages-open-public-management');
+});
+
 it('preserves a host configured public subject model', function (): void {
     config()->set('pages.public_site.subject.model', PublicSiteTestUser::class);
 

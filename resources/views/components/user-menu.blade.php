@@ -24,6 +24,11 @@
 
                 <div class="mt-1 grid gap-1 pl-2">
                     @foreach ($items as $item)
+                        @php
+                            $eventName = $item->panel !== null ? $managementEvent : $item->event;
+                            $eventPayload = $item->panel !== null ? ['panel' => $item->panel] : [];
+                        @endphp
+
                         @if ($item->route !== null)
                             <a href="{{ route($item->route) }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
                                 <flux:icon :icon="$item->icon" class="size-4 shrink-0 text-zinc-400" />
@@ -33,7 +38,7 @@
                             <button
                                 type="button"
                                 x-data
-                                x-on:click="Livewire.dispatch(@js($item->panel !== null ? $managementEvent : $item->event), @js($item->panel !== null ? ['panel' => $item->panel] : []))"
+                                x-on:click="Livewire.dispatch({{ \Illuminate\Support\Js::from($eventName) }}, {{ \Illuminate\Support\Js::from($eventPayload) }})"
                                 class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
                                 <flux:icon :icon="$item->icon" class="size-4 shrink-0 text-zinc-400" />
@@ -64,6 +69,11 @@
                 <flux:menu.separator />
 
                 @foreach ($items as $item)
+                    @php
+                        $eventName = $item->panel !== null ? $managementEvent : $item->event;
+                        $eventPayload = $item->panel !== null ? ['panel' => $item->panel] : [];
+                    @endphp
+
                     @if ($item->route !== null)
                         <flux:menu.item :href="route($item->route)" :icon="$item->icon">
                             {{ $item->translatedLabel() }}
@@ -74,7 +84,7 @@
                             type="button"
                             :icon="$item->icon"
                             x-data
-                            x-on:click="Livewire.dispatch(@js($item->panel !== null ? $managementEvent : $item->event), @js($item->panel !== null ? ['panel' => $item->panel] : []))"
+                            x-on:click="Livewire.dispatch({{ \Illuminate\Support\Js::from($eventName) }}, {{ \Illuminate\Support\Js::from($eventPayload) }})"
                             class="w-full cursor-pointer"
                         >
                             {{ $item->translatedLabel() }}
