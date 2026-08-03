@@ -112,6 +112,15 @@ it('registers the reusable Pages management panels', function (): void {
         ->and(config('pages.public_management.panels.account.component'))->toBeString();
 });
 
+it('connects reusable frontend assets to the Niva public layout', function (): void {
+    config()->set('niva-template.layout.head_view', null);
+
+    (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->boot();
+
+    expect(config('niva-template.layout.head_view'))
+        ->toBe('public-site::partials.head');
+});
+
 it('provides the public user menu alias expected by reusable templates', function (): void {
     expect(Blade::getClassComponentAliases()['public-user-menu'] ?? null)
         ->toBe('public-site::components.user-menu');

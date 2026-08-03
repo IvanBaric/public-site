@@ -148,6 +148,15 @@ final class PublicSiteServiceProvider extends ServiceProvider
             config()->set('pages.public_site.layout', $layout);
         }
 
+        $headView = config('public-site.pages.head_view');
+
+        if ((! is_string(config('niva-template.layout.head_view'))
+                || config('niva-template.layout.head_view') === '')
+            && is_string($headView)
+            && $headView !== '') {
+            config()->set('niva-template.layout.head_view', $headView);
+        }
+
         if (is_string(config('pages.public_site.subject.model'))
             && config('pages.public_site.subject.model') !== '') {
             return;

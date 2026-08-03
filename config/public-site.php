@@ -62,6 +62,7 @@ return [
         'use_velora_organization' => true,
         'layout' => null,
         'use_niva_template_layout' => true,
+        'head_view' => 'public-site::partials.head',
     ],
 
     'menu' => [
