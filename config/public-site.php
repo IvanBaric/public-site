@@ -14,6 +14,7 @@ return [
         'public_site_enabled' => true,
         'route_enabled' => true,
         'content_route_enabled' => false,
+        'route_prefix' => env('PUBLIC_SITE_PREFIX', ''),
         'subject_model' => null,
         'use_velora_organization' => true,
         'layout' => null,

@@ -49,6 +49,22 @@ it('preserves a host configured public subject model', function (): void {
     expect(config('pages.public_site.subject.model'))->toBe(PublicSiteTestUser::class);
 });
 
+it('configures an optional safe public route prefix', function (): void {
+    config()->set('public-site.pages.route_prefix', 'demo');
+
+    (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->register();
+
+    expect(config('pages.public_site.route.uri'))->toBe('/demo/{subjectSlug}/{pageSlug?}')
+        ->and(config('pages.public_site.content_route.uri'))->toBe('/demo/{subjectSlug}/{pageSlug}/{contentSlug}');
+});
+
+it('rejects an unsafe public route prefix', function (): void {
+    config()->set('public-site.pages.route_prefix', '{unsafe}');
+
+    expect(fn () => (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->register())
+        ->toThrow(\InvalidArgumentException::class);
+});
+
 it('resolves safe public menu items in configured order', function (): void {
     $items = app(PublicSiteMenuRegistry::class)->available();
 

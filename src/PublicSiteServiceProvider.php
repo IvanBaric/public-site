@@ -6,6 +6,7 @@ namespace IvanBaric\PublicSite;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use IvanBaric\Pages\Support\PublicManagementRegistry;
 use IvanBaric\PublicSite\Livewire\Account\ChangePassword;
 use IvanBaric\PublicSite\Support\PublicSiteMenuRegistry;
@@ -104,6 +105,17 @@ final class PublicSiteServiceProvider extends ServiceProvider
             'pages.public_site.content_route.enabled',
             (bool) config('public-site.pages.content_route_enabled', false),
         );
+
+        $prefix = trim((string) config('public-site.pages.route_prefix', ''), '/');
+
+        if ($prefix !== '' && preg_match('/\A[A-Za-z0-9-]+(?:\/[A-Za-z0-9-]+)*\z/', $prefix) !== 1) {
+            throw new InvalidArgumentException('PUBLIC_SITE_PREFIX may contain only URL-safe path segments.');
+        }
+
+        $routeBase = $prefix === '' ? '' : '/'.$prefix;
+
+        config()->set('pages.public_site.route.uri', $routeBase.'/{subjectSlug}/{pageSlug?}');
+        config()->set('pages.public_site.content_route.uri', $routeBase.'/{subjectSlug}/{pageSlug}/{contentSlug}');
     }
 
     private function registerPagesPanels(): void
