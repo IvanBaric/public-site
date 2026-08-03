@@ -1,0 +1,76 @@
+<?php
+
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use IvanBaric\PublicSite\Actions\UpdateCurrentUserPasswordAction;
+use IvanBaric\PublicSite\Events\PasswordChanged;
+use IvanBaric\PublicSite\Support\PublicSiteMenuRegistry;
+
+final class PublicSiteTestUser extends Model implements AuthenticatableContract
+{
+    use Authenticatable;
+
+    protected $table = 'users';
+
+    protected $guarded = [];
+}
+
+beforeEach(function (): void {
+    Schema::create('users', function (Blueprint $table): void {
+        $table->id();
+        $table->string('name');
+        $table->string('email')->unique();
+        $table->string('password');
+        $table->timestamps();
+    });
+});
+
+it('registers the reusable Pages management panels', function (): void {
+    expect(config('pages.public_management.enabled'))->toBeTrue()
+        ->and(config('pages.public_management.panels.pages.event'))->toBe('pages-open-public-page-structure')
+        ->and(config('pages.public_management.panels.archive.component'))->toBeString()
+        ->and(config('pages.public_management.panels.account.component'))->toBeString();
+});
+
+it('resolves safe public menu items in configured order', function (): void {
+    $items = app(PublicSiteMenuRegistry::class)->available();
+
+    expect(array_map(static fn ($item): string => $item->key, $items))
+        ->toBe(['pages', 'archive', 'account']);
+});
+
+it('rejects menu items with more than one action', function (): void {
+    expect(fn () => app(PublicSiteMenuRegistry::class)->fromArray([
+        'key' => 'invalid',
+        'label' => 'Invalid',
+        'icon' => 'x-mark',
+        'panel' => 'pages',
+        'event' => 'open-invalid',
+    ]))->toThrow(\InvalidArgumentException::class);
+});
+
+it('changes the current user password through an action and event', function (): void {
+    Event::fake([PasswordChanged::class]);
+
+    $user = PublicSiteTestUser::query()->create([
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => Hash::make('old-password'),
+    ]);
+
+    $result = app(UpdateCurrentUserPasswordAction::class)->handle(
+        $user,
+        'old-password',
+        'new-password',
+    );
+
+    expect($result->success)->toBeTrue()
+        ->and(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+
+    Event::assertDispatched(PasswordChanged::class);
+});

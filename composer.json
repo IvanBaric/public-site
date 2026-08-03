@@ -1,0 +1,81 @@
+{
+    "name": "ivanbaric/public-site",
+    "description": "Reusable public-first administration shell for IvanBaric Laravel applications.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "illuminate/auth": "^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0",
+        "ivanbaric/admin-ui": "dev-main",
+        "ivanbaric/corexis": "dev-main as 1.0.0",
+        "ivanbaric/pages": "dev-main",
+        "livewire/livewire": "^4.0"
+    },
+    "suggest": {
+        "livewire/flux": "Required for the default public-site menu and account panel views."
+    },
+    "require-dev": {
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../corexis",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../admin-ui",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../gallery",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../language",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../template-engine",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../pages",
+            "options": {"symlink": true}
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "IvanBaric\\PublicSite\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "IvanBaric\\PublicSite\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "IvanBaric\\PublicSite\\PublicSiteServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

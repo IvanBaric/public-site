@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IvanBaric\PublicSite;
+
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\ServiceProvider;
+use IvanBaric\Pages\Support\PublicManagementRegistry;
+use IvanBaric\PublicSite\Livewire\Account\ChangePassword;
+use IvanBaric\PublicSite\Support\PublicSiteMenuRegistry;
+use Livewire\Livewire;
+
+final class PublicSiteServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/public-site.php', 'public-site');
+
+        $this->app->singleton(PublicSiteMenuRegistry::class);
+    }
+
+    public function boot(): void
+    {
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'public-site');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'public-site');
+        Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'public-site');
+
+        if (class_exists(Livewire::class)) {
+            Livewire::component('public-site.account.change-password', ChangePassword::class);
+        }
+
+        $this->registerPagesPanels();
+
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->publishes([
+            __DIR__.'/../config/public-site.php' => config_path('public-site.php'),
+        ], 'public-site-config');
+
+        $this->publishes([
+            __DIR__.'/../lang' => lang_path('vendor/public-site'),
+        ], 'public-site-translations');
+
+        $this->publishes([
+            __DIR__.'/../resources/views' => resource_path('views/vendor/public-site'),
+        ], 'public-site-views');
+    }
+
+    private function registerPagesPanels(): void
+    {
+        if (! (bool) config('public-site.enabled', true)
+            || ! class_exists(PublicManagementRegistry::class)) {
+            return;
+        }
+
+        $configured = config('public-site.panels', []);
+        $existing = config('pages.public_management.panels', []);
+
+        if (! is_array($configured) || ! is_array($existing)) {
+            return;
+        }
+
+        $available = [];
+
+        foreach ($configured as $key => $panel) {
+            if (is_string($key) && is_array($panel) && $this->panelIsAvailable($panel)) {
+                $available[$key] = $panel;
+            }
+        }
+
+        config()->set('pages.public_management.enabled', true);
+        config()->set(
+            'pages.public_management.event',
+            (string) config('public-site.management_event', 'pages-open-public-management'),
+        );
+        config()->set('pages.public_management.panels', array_replace($available, $existing));
+    }
+
+    /** @param array<string, mixed> $panel */
+    private function panelIsAvailable(array $panel): bool
+    {
+        $component = $panel['component'] ?? null;
+
+        return ! is_string($component) || $component === '' || class_exists($component);
+    }
+}
