@@ -27,6 +27,7 @@ final class PublicSiteServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'public-site');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'public-site');
         Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'public-site');
+        Blade::component('public-site::components.user-menu', 'public-user-menu');
 
         if (class_exists(Livewire::class)) {
             Livewire::component('public-site.account.change-password', ChangePassword::class);

@@ -4,6 +4,7 @@ use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,11 @@ it('registers the reusable Pages management panels', function (): void {
         ->and(config('pages.public_management.panels.pages.event'))->toBe('pages-open-public-page-structure')
         ->and(config('pages.public_management.panels.archive.component'))->toBeString()
         ->and(config('pages.public_management.panels.account.component'))->toBeString();
+});
+
+it('provides the public user menu alias expected by reusable templates', function (): void {
+    expect(Blade::getClassComponentAliases()['public-user-menu'] ?? null)
+        ->toBe('public-site::components.user-menu');
 });
 
 it('preserves a host configured public subject model', function (): void {
