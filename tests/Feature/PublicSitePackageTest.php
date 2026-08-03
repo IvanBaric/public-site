@@ -114,6 +114,9 @@ it('registers the reusable Pages management panels', function (): void {
 
 it('connects reusable frontend assets to the Niva public layout', function (): void {
     config()->set('niva-template.layout.head_view', null);
+    $pages = (array) config('public-site.pages', []);
+    unset($pages['head_view']);
+    config()->set('public-site.pages', $pages);
 
     (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->boot();
 

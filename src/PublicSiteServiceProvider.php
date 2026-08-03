@@ -148,7 +148,7 @@ final class PublicSiteServiceProvider extends ServiceProvider
             config()->set('pages.public_site.layout', $layout);
         }
 
-        $headView = config('public-site.pages.head_view');
+        $headView = config('public-site.pages.head_view', 'public-site::partials.head');
 
         if ((! is_string(config('niva-template.layout.head_view'))
                 || config('niva-template.layout.head_view') === '')
