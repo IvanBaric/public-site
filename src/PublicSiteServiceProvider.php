@@ -4,12 +4,24 @@ declare(strict_types=1);
 
 namespace IvanBaric\PublicSite;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use IvanBaric\Pages\Support\PublicManagementRegistry;
+use IvanBaric\PublicSite\Actions\ResetUserPasswordAction;
 use IvanBaric\PublicSite\Livewire\Account\ChangePassword;
+use IvanBaric\PublicSite\Livewire\Auth\RequestPasswordReset;
 use IvanBaric\PublicSite\Support\PublicSiteMenuRegistry;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\PasswordResetResponse as PasswordResetResponseContract;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Features;
+use Laravel\Fortify\Fortify;
 use Livewire\Livewire;
 
 final class PublicSiteServiceProvider extends ServiceProvider
@@ -18,6 +30,9 @@ final class PublicSiteServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/public-site.php', 'public-site');
         $this->configurePagesRouting();
+        $this->configureAuthentication();
+        $this->validatePublicRoutes();
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         $this->app->singleton(PublicSiteMenuRegistry::class);
     }
@@ -31,8 +46,10 @@ final class PublicSiteServiceProvider extends ServiceProvider
 
         if (class_exists(Livewire::class)) {
             Livewire::component('public-site.account.change-password', ChangePassword::class);
+            Livewire::component('public-site.auth.request-password-reset', RequestPasswordReset::class);
         }
 
+        $this->configureAuthenticationRuntime();
         $this->configurePagesRuntime();
         $this->registerPagesPanels();
 
@@ -51,6 +68,66 @@ final class PublicSiteServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../resources/views' => resource_path('views/vendor/public-site'),
         ], 'public-site-views');
+
+        $this->publishes([
+            __DIR__.'/../resources/images' => public_path('vendor/public-site'),
+        ], 'public-site-assets');
+    }
+
+    private function configureAuthentication(): void
+    {
+        $enabled = (bool) config('public-site.auth.enabled', true);
+        $redirect = (string) config('public-site.auth.redirect', '/');
+
+        config()->set('fortify.views', $enabled);
+        config()->set('fortify.features', $enabled ? [Features::resetPasswords()] : []);
+        config()->set('fortify.home', $redirect);
+        config()->set('fortify.redirects.login', $redirect);
+        config()->set('fortify.redirects.logout', $redirect);
+        config()->set('fortify.redirects.password-reset', $redirect);
+        config()->set('fortify.lowercase_usernames', true);
+        config()->set('fortify.limiters.login', 'public-site-login');
+    }
+
+    private function configureAuthenticationRuntime(): void
+    {
+        if (! (bool) config('public-site.auth.enabled', true)) {
+            return;
+        }
+
+        Fortify::loginView(static fn () => view('public-site::auth.login'));
+        Fortify::requestPasswordResetLinkView(static fn () => view('public-site::auth.forgot-password'));
+        Fortify::resetPasswordView(static fn (Request $request) => view('public-site::auth.reset-password', [
+            'request' => $request,
+        ]));
+        Fortify::resetUserPasswordsUsing(ResetUserPasswordAction::class);
+
+        $this->app->singleton(LoginResponseContract::class, \IvanBaric\PublicSite\Http\Responses\LoginResponse::class);
+        $this->app->singleton(PasswordResetResponseContract::class, \IvanBaric\PublicSite\Http\Responses\PasswordResetResponse::class);
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, \IvanBaric\PublicSite\Http\Responses\PasswordResetLinkResponse::class);
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, \IvanBaric\PublicSite\Http\Responses\PasswordResetLinkResponse::class);
+
+        RateLimiter::for('public-site-login', static function (Request $request): Limit {
+            $key = Str::transliterate(
+                Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip(),
+            );
+
+            return Limit::perMinute(5)->by($key);
+        });
+    }
+
+    private function validatePublicRoutes(): void
+    {
+        foreach ([
+            'PUBLIC_SITE_COOKIE_CONSENT_URI' => config('public-site.cookie_consent.uri', 'cookie-preferences'),
+            'PUBLIC_SITE_LEGAL_PREFIX' => config('public-site.legal.prefix', 'legal'),
+        ] as $label => $value) {
+            $path = trim((string) $value, '/');
+
+            if ($path === '' || preg_match('/\A[A-Za-z0-9-]+(?:\/[A-Za-z0-9-]+)*\z/', $path) !== 1) {
+                throw new InvalidArgumentException($label.' may contain only URL-safe path segments.');
+            }
+        }
     }
 
     private function configurePagesRuntime(): void

@@ -8,6 +8,8 @@ use IvanBaric\Corexis\CorexisServiceProvider;
 use IvanBaric\Pages\PagesServiceProvider;
 use IvanBaric\PublicSite\PublicSiteServiceProvider;
 use IvanBaric\TemplateEngine\TemplateEngineServiceProvider;
+use Laravel\Fortify\FortifyServiceProvider;
+use Flux\FluxServiceProvider;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 
@@ -19,6 +21,8 @@ abstract class TestCase extends Orchestra
             CorexisServiceProvider::class,
             TemplateEngineServiceProvider::class,
             LivewireServiceProvider::class,
+            FluxServiceProvider::class,
+            FortifyServiceProvider::class,
             PagesServiceProvider::class,
             PublicSiteServiceProvider::class,
         ];
@@ -33,5 +37,8 @@ abstract class TestCase extends Orchestra
             'prefix' => '',
         ]);
         $app['config']->set('cache.default', 'array');
+        $app['config']->set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
+        $app['config']->set('public-site.auth.vite_assets', []);
+        $app['config']->set('mail.default', 'array');
     }
 }

@@ -1,9 +1,12 @@
 <?php
 
 use Illuminate\Auth\Authenticatable;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
@@ -13,9 +16,9 @@ use IvanBaric\PublicSite\Actions\UpdateCurrentUserPasswordAction;
 use IvanBaric\PublicSite\Events\PasswordChanged;
 use IvanBaric\PublicSite\Support\PublicSiteMenuRegistry;
 
-final class PublicSiteTestUser extends Model implements AuthenticatableContract
+final class PublicSiteTestUser extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
-    use Authenticatable;
+    use Authenticatable, CanResetPassword, Notifiable;
 
     protected $table = 'users';
 
@@ -30,6 +33,73 @@ beforeEach(function (): void {
         $table->string('password');
         $table->timestamps();
     });
+
+    Schema::create('password_reset_tokens', function (Blueprint $table): void {
+        $table->string('email')->primary();
+        $table->string('token');
+        $table->timestamp('created_at')->nullable();
+    });
+
+    config()->set('auth.providers.users.model', PublicSiteTestUser::class);
+});
+
+it('registers premium authentication cookie and legal routes', function (): void {
+    expect(Route::has('login'))->toBeTrue()
+        ->and(Route::has('login.store'))->toBeTrue()
+        ->and(Route::has('password.request'))->toBeTrue()
+        ->and(Route::has('password.email'))->toBeTrue()
+        ->and(Route::has('password.reset'))->toBeTrue()
+        ->and(Route::has('cookie-consent.store'))->toBeTrue()
+        ->and(Route::has('legal.privacy'))->toBeTrue()
+        ->and(Route::has('legal.cookies'))->toBeTrue()
+        ->and(Route::has('legal.terms'))->toBeTrue()
+        ->and(Route::has('legal.provider'))->toBeTrue();
+});
+
+it('renders authentication and legal pages', function (): void {
+    $this->get(route('login'))->assertOk()->assertSee('Sign in');
+    $this->get(route('password.request'))->assertOk()->assertSee('Forgot your password?');
+    $this->get(route('legal.privacy'))->assertOk()->assertSee('Privacy policy');
+    $this->get(route('legal.cookies'))->assertOk()->assertSee('Cookie policy');
+    $this->get(route('legal.terms'))->assertOk()->assertSee('Terms of use');
+    $this->get(route('legal.provider'))->assertOk()->assertSee('Provider information');
+});
+
+it('authenticates through Fortify and redirects to the configured public site', function (): void {
+    config()->set('fortify.home', '/demo/my-farm');
+    config()->set('fortify.redirects.login', '/demo/my-farm');
+
+    PublicSiteTestUser::query()->create([
+        'name' => 'Admin',
+        'email' => 'admin@example.com',
+        'password' => Hash::make('correct-password'),
+    ]);
+
+    $this->post(route('login.store'), [
+        'email' => 'admin@example.com',
+        'password' => 'correct-password',
+    ])->assertRedirect('/demo/my-farm');
+
+    $this->assertAuthenticated();
+});
+
+it('does not reveal whether a password reset account exists', function (): void {
+    $response = $this->from(route('password.request'))->post(route('password.email'), [
+        'email' => 'missing@example.com',
+    ]);
+
+    $response->assertRedirect(route('password.request'))
+        ->assertSessionHas('status', __('public-site::public-site.auth.reset_link_generic'));
+});
+
+it('stores only an allowed cookie preference', function (): void {
+    $this->postJson(route('cookie-consent.store'), ['preference' => 'analytics'])
+        ->assertOk()
+        ->assertJsonPath('preference', 'analytics')
+        ->assertCookie((string) config('corexis.cookie_consent.cookie_name'));
+
+    $this->postJson(route('cookie-consent.store'), ['preference' => 'marketing'])
+        ->assertUnprocessable();
 });
 
 it('registers the reusable Pages management panels', function (): void {

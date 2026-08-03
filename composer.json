@@ -12,10 +12,9 @@
         "ivanbaric/admin-ui": "dev-main",
         "ivanbaric/corexis": "dev-main as 1.0.0",
         "ivanbaric/pages": "dev-main",
+        "laravel/fortify": "^1.37",
+        "livewire/flux": "^2.0",
         "livewire/livewire": "^4.0"
-    },
-    "suggest": {
-        "livewire/flux": "Required for the default public-site menu and account panel views."
     },
     "require-dev": {
         "orchestra/testbench": "^11.0",
