@@ -6,6 +6,8 @@ It provides:
 
 - a reusable public user menu
 - safe menu item configuration
+- automatic activation of the Pages public-site runtime
+- optional Velora Organization subject discovery
 - automatic registration of available Pages management panels
 - an embeddable account password panel
 - extension points for host and optional package panels
@@ -35,3 +37,5 @@ Render the default user menu inside a Livewire-aware public header:
 ```
 
 Host applications may add menu items and Pages management panels in `config/public-site.php`. Database configuration never accepts arbitrary PHP or Blade paths; package integrations remain registered in code/config.
+
+The package preserves an explicitly configured `pages.public_site.subject.model`. When that value is empty, the Starter preset automatically uses the configured Velora Organization model; a host may override or disable that fallback in `public-site.pages`.

@@ -31,10 +31,19 @@ beforeEach(function (): void {
 });
 
 it('registers the reusable Pages management panels', function (): void {
-    expect(config('pages.public_management.enabled'))->toBeTrue()
+    expect(config('pages.public_site.enabled'))->toBeTrue()
+        ->and(config('pages.public_management.enabled'))->toBeTrue()
         ->and(config('pages.public_management.panels.pages.event'))->toBe('pages-open-public-page-structure')
         ->and(config('pages.public_management.panels.archive.component'))->toBeString()
         ->and(config('pages.public_management.panels.account.component'))->toBeString();
+});
+
+it('preserves a host configured public subject model', function (): void {
+    config()->set('pages.public_site.subject.model', PublicSiteTestUser::class);
+
+    (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->boot();
+
+    expect(config('pages.public_site.subject.model'))->toBe(PublicSiteTestUser::class);
 });
 
 it('resolves safe public menu items in configured order', function (): void {

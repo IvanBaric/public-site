@@ -10,6 +10,12 @@ return [
 
     'management_event' => 'pages-open-public-management',
 
+    'pages' => [
+        'public_site_enabled' => true,
+        'subject_model' => null,
+        'use_velora_organization' => true,
+    ],
+
     'menu' => [
         'items' => [
             [
