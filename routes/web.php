@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use IvanBaric\PublicSite\Http\Controllers\AdminDashboardController;
 use IvanBaric\PublicSite\Http\Controllers\CookieConsentController;
 
 Route::middleware('web')->group(function (): void {
@@ -11,6 +12,15 @@ Route::middleware('web')->group(function (): void {
             trim((string) config('public-site.cookie_consent.uri', 'cookie-preferences'), '/'),
             CookieConsentController::class,
         )->name('cookie-consent.store');
+    }
+
+    if ((bool) config('public-site.admin.enabled', true)) {
+        Route::middleware((array) config('public-site.admin.middleware', ['web', 'auth']))
+            ->prefix(trim((string) config('public-site.admin.prefix', 'app'), '/'))
+            ->name('public-site.admin.')
+            ->group(function (): void {
+                Route::get('/', AdminDashboardController::class)->name('dashboard');
+            });
     }
 
     if (! (bool) config('public-site.legal.enabled', true)) {

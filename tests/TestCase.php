@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace IvanBaric\PublicSite\Tests;
 
+use Flux\FluxServiceProvider;
 use IvanBaric\Corexis\CorexisServiceProvider;
 use IvanBaric\Pages\PagesServiceProvider;
 use IvanBaric\PublicSite\PublicSiteServiceProvider;
 use IvanBaric\TemplateEngine\TemplateEngineServiceProvider;
 use Laravel\Fortify\FortifyServiceProvider;
-use Flux\FluxServiceProvider;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 

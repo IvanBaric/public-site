@@ -2,8 +2,8 @@
 
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Auth\Passwords\CanResetPassword;
-use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Notifications\Notifiable;
@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use IvanBaric\PublicSite\Actions\UpdateCurrentUserPasswordAction;
 use IvanBaric\PublicSite\Events\PasswordChanged;
+use IvanBaric\PublicSite\PublicSiteServiceProvider;
+use IvanBaric\PublicSite\Support\AdminContext;
 use IvanBaric\PublicSite\Support\PublicSiteMenuRegistry;
 
 final class PublicSiteTestUser extends Model implements AuthenticatableContract, CanResetPasswordContract
@@ -25,12 +27,27 @@ final class PublicSiteTestUser extends Model implements AuthenticatableContract,
     protected $guarded = [];
 }
 
+final class PublicSiteTenantRecord extends Model
+{
+    protected $table = 'tenant_records';
+
+    protected $guarded = [];
+}
+
 beforeEach(function (): void {
     Schema::create('users', function (Blueprint $table): void {
         $table->id();
         $table->string('name');
         $table->string('email')->unique();
         $table->string('password');
+        $table->unsignedBigInteger('current_team_id')->nullable();
+        $table->timestamps();
+    });
+
+    Schema::create('tenant_records', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedBigInteger('team_id');
+        $table->string('slug')->nullable();
         $table->timestamps();
     });
 
@@ -54,6 +71,40 @@ it('registers premium authentication cookie and legal routes', function (): void
         ->and(Route::has('legal.cookies'))->toBeTrue()
         ->and(Route::has('legal.terms'))->toBeTrue()
         ->and(Route::has('legal.provider'))->toBeTrue();
+});
+
+it('protects the administration dashboard with authentication', function (): void {
+    expect(Route::has('public-site.admin.dashboard'))->toBeTrue();
+
+    $this->get(route('public-site.admin.dashboard'))
+        ->assertRedirect(route('login'));
+});
+
+it('rejects an unsafe administration route prefix', function (): void {
+    config()->set('public-site.admin.prefix', '../admin');
+
+    expect(fn () => (new PublicSiteServiceProvider(app()))->register())
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('counts dashboard content only for the current team', function (): void {
+    config()->set('pages.models.page', PublicSiteTenantRecord::class);
+    config()->set('pages.models.section', PublicSiteTenantRecord::class);
+    config()->set('blog.models.post', PublicSiteTenantRecord::class);
+    config()->set('gallery.models.gallery', PublicSiteTenantRecord::class);
+
+    PublicSiteTenantRecord::query()->create(['team_id' => 7, 'slug' => 'mine']);
+    PublicSiteTenantRecord::query()->create(['team_id' => 8, 'slug' => 'other']);
+    $user = PublicSiteTestUser::query()->create([
+        'name' => 'Admin',
+        'email' => 'tenant@example.com',
+        'password' => Hash::make('password'),
+        'current_team_id' => 7,
+    ]);
+
+    $metrics = app(AdminContext::class)->metrics($user);
+
+    expect(array_column($metrics, 'value'))->toBe([1, 1, 1, 1]);
 });
 
 it('renders authentication and legal pages', function (): void {
@@ -118,7 +169,7 @@ it('connects reusable frontend assets to the Niva public layout', function (): v
     unset($pages['head_view']);
     config()->set('public-site.pages', $pages);
 
-    (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->boot();
+    (new PublicSiteServiceProvider(app()))->boot();
 
     expect(config('niva-template.layout.head_view'))
         ->toBe('public-site::partials.head');
@@ -151,7 +202,7 @@ it('compiles public user menu actions into valid browser expressions', function 
 it('preserves a host configured public subject model', function (): void {
     config()->set('pages.public_site.subject.model', PublicSiteTestUser::class);
 
-    (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->boot();
+    (new PublicSiteServiceProvider(app()))->boot();
 
     expect(config('pages.public_site.subject.model'))->toBe(PublicSiteTestUser::class);
 });
@@ -159,7 +210,7 @@ it('preserves a host configured public subject model', function (): void {
 it('configures an optional safe public route prefix', function (): void {
     config()->set('public-site.pages.route_prefix', 'demo');
 
-    (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->register();
+    (new PublicSiteServiceProvider(app()))->register();
 
     expect(config('pages.public_site.route.uri'))->toBe('/demo/{subjectSlug}/{pageSlug?}')
         ->and(config('pages.public_site.content_route.uri'))->toBe('/demo/{subjectSlug}/{pageSlug}/{contentSlug}');
@@ -168,8 +219,8 @@ it('configures an optional safe public route prefix', function (): void {
 it('rejects an unsafe public route prefix', function (): void {
     config()->set('public-site.pages.route_prefix', '{unsafe}');
 
-    expect(fn () => (new \IvanBaric\PublicSite\PublicSiteServiceProvider(app()))->register())
-        ->toThrow(\InvalidArgumentException::class);
+    expect(fn () => (new PublicSiteServiceProvider(app()))->register())
+        ->toThrow(InvalidArgumentException::class);
 });
 
 it('resolves safe public menu items in configured order', function (): void {
@@ -186,7 +237,7 @@ it('rejects menu items with more than one action', function (): void {
         'icon' => 'x-mark',
         'panel' => 'pages',
         'event' => 'open-invalid',
-    ]))->toThrow(\InvalidArgumentException::class);
+    ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('changes the current user password through an action and event', function (): void {

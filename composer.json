@@ -6,15 +6,23 @@
     "require": {
         "php": "^8.3",
         "illuminate/auth": "^13.0",
+        "illuminate/cache": "^13.0",
         "illuminate/contracts": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/routing": "^13.0",
         "illuminate/support": "^13.0",
         "illuminate/validation": "^13.0",
-        "ivanbaric/admin-ui": "dev-main",
-        "ivanbaric/corexis": "dev-main as 1.0.0",
-        "ivanbaric/pages": "dev-main",
+        "illuminate/view": "^13.0",
+        "ivanbaric/admin-ui": "^0.1.0",
+        "ivanbaric/corexis": "^0.1.0",
+        "ivanbaric/gallery": "^0.1.0",
+        "ivanbaric/pages": "^0.1.0",
+        "ivanbaric/velora": "^0.1.0",
         "laravel/fortify": "^1.37",
         "livewire/flux": "^2.0",
-        "livewire/livewire": "^4.0"
+        "livewire/livewire": "^4.0",
+        "spatie/laravel-medialibrary": "^11.0"
     },
     "require-dev": {
         "orchestra/testbench": "^11.0",
@@ -25,32 +33,42 @@
         {
             "type": "path",
             "url": "../corexis",
-            "options": {"symlink": true}
+            "options": {"symlink": true, "versions": {"ivanbaric/corexis": "0.1.0"}}
         },
         {
             "type": "path",
             "url": "../admin-ui",
-            "options": {"symlink": true}
+            "options": {"symlink": true, "versions": {"ivanbaric/admin-ui": "0.1.0"}}
         },
         {
             "type": "path",
             "url": "../gallery",
-            "options": {"symlink": true}
+            "options": {"symlink": true, "versions": {"ivanbaric/gallery": "0.1.0"}}
         },
         {
             "type": "path",
             "url": "../language",
-            "options": {"symlink": true}
+            "options": {"symlink": true, "versions": {"ivanbaric/language": "0.1.0"}}
+        },
+        {
+            "type": "path",
+            "url": "../meta",
+            "options": {"symlink": true, "versions": {"ivanbaric/meta": "0.1.0"}}
         },
         {
             "type": "path",
             "url": "../template-engine",
-            "options": {"symlink": true}
+            "options": {"symlink": true, "versions": {"ivanbaric/template-engine": "0.1.0"}}
         },
         {
             "type": "path",
             "url": "../pages",
-            "options": {"symlink": true}
+            "options": {"symlink": true, "versions": {"ivanbaric/pages": "0.1.0"}}
+        },
+        {
+            "type": "path",
+            "url": "../velora",
+            "options": {"symlink": true, "versions": {"ivanbaric/velora": "0.1.0"}}
         }
     ],
     "autoload": {
@@ -75,6 +93,9 @@
             "pestphp/pest-plugin": true
         }
     },
-    "minimum-stability": "dev",
+    "scripts": {
+        "test": "pest"
+    },
+    "minimum-stability": "stable",
     "prefer-stable": true
 }

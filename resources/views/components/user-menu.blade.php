@@ -1,5 +1,6 @@
 @props([
     'mobile' => false,
+    'buttonClass' => null,
 ])
 
 @php
@@ -68,6 +69,7 @@
                 icon="user-circle"
                 tooltip="{{ __('public-site::public-site.menu.user_menu') }}"
                 aria-label="{{ __('public-site::public-site.menu.user_menu') }}"
+                :class="$buttonClass"
             />
 
             <flux:menu class="min-w-64">

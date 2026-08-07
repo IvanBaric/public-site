@@ -8,6 +8,25 @@ use IvanBaric\PublicSite\Livewire\Account\ChangePassword;
 return [
     'enabled' => true,
 
+    'admin' => [
+        'enabled' => env('PUBLIC_SITE_ADMIN_ENABLED', true),
+        'prefix' => env('PUBLIC_SITE_ADMIN_PREFIX', 'app'),
+        'middleware' => ['web', 'auth'],
+        'public_url' => env('PUBLIC_SITE_ADMIN_PUBLIC_URL'),
+        'pages_prefix' => env('PUBLIC_SITE_PAGES_ADMIN_PREFIX'),
+        'navigation' => [
+            ['key' => 'dashboard', 'label' => 'public-site::public-site.admin.navigation.dashboard', 'description' => 'public-site::public-site.admin.modules.dashboard', 'icon' => 'home', 'route' => 'public-site.admin.dashboard', 'active' => 'public-site.admin.dashboard', 'sort_order' => 10],
+            ['key' => 'website', 'label' => 'public-site::public-site.admin.navigation.website', 'description' => 'public-site::public-site.admin.modules.website', 'icon' => 'globe-alt', 'public_url' => true, 'external' => true, 'sort_order' => 20],
+            ['key' => 'pages', 'label' => 'public-site::public-site.admin.navigation.pages', 'description' => 'public-site::public-site.admin.modules.pages', 'icon' => 'document-text', 'route' => 'admin.pages.index', 'active' => ['admin.pages.index', 'admin.pages.create', 'admin.pages.edit', 'admin.pages.show', 'admin.pages.sections*'], 'sort_order' => 30],
+            ['key' => 'modules', 'label' => 'public-site::public-site.admin.navigation.modules', 'description' => 'public-site::public-site.admin.modules.modules', 'icon' => 'rectangle-stack', 'route' => 'admin.pages.blueprints.index', 'active' => 'admin.pages.blueprints.*', 'sort_order' => 35],
+            ['key' => 'blog', 'label' => 'public-site::public-site.admin.navigation.blog', 'description' => 'public-site::public-site.admin.modules.blog', 'icon' => 'newspaper', 'route' => 'admin.blog.index', 'active' => 'admin.blog.*', 'sort_order' => 40],
+            ['key' => 'galleries', 'label' => 'public-site::public-site.admin.navigation.galleries', 'description' => 'public-site::public-site.admin.modules.galleries', 'icon' => 'photo', 'route' => 'admin.galleries.index', 'active' => 'admin.galleries.*', 'sort_order' => 50],
+            ['key' => 'team', 'label' => 'public-site::public-site.admin.navigation.team', 'description' => 'public-site::public-site.admin.modules.team', 'icon' => 'users', 'route' => 'teams.settings', 'active' => 'teams.*', 'sort_order' => 60],
+            ['key' => 'archive', 'label' => 'public-site::public-site.admin.navigation.archive', 'description' => 'public-site::public-site.admin.modules.archive', 'icon' => 'archive-box', 'route' => 'admin.pages.archive', 'active' => 'admin.pages.archive', 'separator_before' => true, 'sort_order' => 70],
+            ['key' => 'settings', 'label' => 'public-site::public-site.admin.navigation.settings', 'description' => 'public-site::public-site.admin.modules.settings', 'icon' => 'cog-6-tooth', 'route' => 'settings.pages.index', 'active' => 'settings.pages.*', 'sort_order' => 80],
+        ],
+    ],
+
     'auth' => [
         'enabled' => env('PUBLIC_SITE_AUTH_ENABLED', true),
         'redirect' => env('PUBLIC_SITE_LOGIN_REDIRECT', '/'),
