@@ -20,12 +20,26 @@ final class ChangePassword extends Component
     public ChangePasswordForm $form;
 
     #[Locked]
+    public int|string|null $userId = null;
+
+    #[Locked]
     public bool $embedded = true;
+
+    public function boot(): void
+    {
+        abort_unless(Auth::check(), 403);
+    }
+
+    public function hydrate(): void
+    {
+        abort_unless($this->userId !== null && (string) $this->userId === (string) Auth::id(), 403);
+    }
 
     public function mount(bool $embedded = true): void
     {
         abort_unless(Auth::check(), 403);
 
+        $this->userId = Auth::id();
         $this->embedded = $embedded;
     }
 

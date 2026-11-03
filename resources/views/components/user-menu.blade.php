@@ -39,6 +39,7 @@
                             <button
                                 type="button"
                                 x-data
+                                data-admin-modal-open="{{ $item->panel !== null ? (string) config('pages.public_management.modal_name', 'public-management') : '' }}"
                                 x-on:click="Livewire.dispatch({{ \Illuminate\Support\Js::from($eventName) }}, {{ \Illuminate\Support\Js::from($eventPayload) }})"
                                 class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
                             >
@@ -96,7 +97,8 @@
                             type="button"
                             :icon="$item->icon"
                             x-data
-                            x-on:click="Livewire.dispatch({{ \Illuminate\Support\Js::from($eventName) }}, {{ \Illuminate\Support\Js::from($eventPayload) }})"
+                            data-admin-modal-open="{{ $item->panel !== null ? (string) config('pages.public_management.modal_name', 'public-management') : '' }}"
+                                x-on:click="Livewire.dispatch({{ \Illuminate\Support\Js::from($eventName) }}, {{ \Illuminate\Support\Js::from($eventPayload) }})"
                             class="w-full cursor-pointer"
                         >
                             {{ $item->translatedLabel() }}

@@ -16,7 +16,7 @@
 
         <form method="POST" action="{{ route('password.email') }}" class="space-y-5" x-data="{ submitting: false }" x-on:submit="submitting = true">
             @csrf
-            <flux:input name="email" :label="__('public-site::public-site.auth.email')" :value="old('email')" type="email" autocomplete="email" placeholder="email@example.com" required autofocus />
+            <flux:input name="email" :label="__('public-site::public-site.auth.email')" :value="is_string(old('email')) ? old('email') : ''" type="email" autocomplete="email" placeholder="email@example.com" required autofocus />
 
             <flux:button variant="primary" type="submit" class="w-full" x-bind:disabled="submitting">
                 <span x-show="! submitting">{{ __('public-site::public-site.auth.send_reset_link') }}</span>

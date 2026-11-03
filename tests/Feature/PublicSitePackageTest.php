@@ -249,6 +249,7 @@ it('changes the current user password through an action and event', function ():
         'password' => Hash::make('old-password'),
     ]);
 
+    $this->actingAs($user);
     $result = app(UpdateCurrentUserPasswordAction::class)->handle(
         $user,
         'old-password',

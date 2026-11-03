@@ -6,9 +6,8 @@ namespace IvanBaric\PublicSite\Livewire\Auth;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Fortify\Features;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -19,6 +18,12 @@ final class RequestPasswordReset extends Component
     #[Locked]
     public bool $sent = false;
 
+    public function boot(): void
+    {
+        abort_unless((bool) config('public-site.auth.enabled', true)
+            && Features::enabled(Features::resetPasswords()), 404);
+    }
+
     public function sendResetLink(): void
     {
         $validated = $this->validate([
@@ -28,27 +33,26 @@ final class RequestPasswordReset extends Component
             'email.email' => __('public-site::public-site.auth.email_invalid'),
         ]);
 
-        $fingerprint = hash('sha256', Str::lower($validated['email']).'|'.request()->ip());
-        $ipFingerprint = hash('sha256', (string) request()->ip());
-        $burstKey = 'public-site-password-reset:burst:'.$fingerprint;
-        $hourKey = 'public-site-password-reset:hour:'.$fingerprint;
-        $ipHourKey = 'public-site-password-reset:ip-hour:'.$ipFingerprint;
+        // Use the same named policy and counters as the ordinary HTTP reset form.
+        $request = request()->duplicate(['email' => $validated['email']]);
+        $request->setJson(new \Symfony\Component\HttpFoundation\InputBag(['email' => $validated['email']]));
+        try {
+            app(\Illuminate\Routing\Middleware\ThrottleRequests::class)->handle(
+                $request,
+                static function () use ($validated): \Symfony\Component\HttpFoundation\Response {
+                    Password::broker((string) config('fortify.passwords', 'users'))->sendResetLink([
+                        'email' => $validated['email'],
+                    ]);
 
-        if (RateLimiter::tooManyAttempts($burstKey, (int) config('public-site.auth.password_reset.burst_attempts', 5))
-            || RateLimiter::tooManyAttempts($hourKey, (int) config('public-site.auth.password_reset.hourly_attempts', 10))
-            || RateLimiter::tooManyAttempts($ipHourKey, (int) config('public-site.auth.password_reset.ip_hourly_attempts', 30))) {
+                    return response()->noContent();
+                },
+                'public-site-password-reset-link',
+            );
+        } catch (\Illuminate\Http\Exceptions\ThrottleRequestsException $exception) {
             throw ValidationException::withMessages([
                 'email' => __('public-site::public-site.auth.rate_limited'),
             ]);
         }
-
-        RateLimiter::hit($burstKey, 60);
-        RateLimiter::hit($hourKey, 3600);
-        RateLimiter::hit($ipHourKey, 3600);
-
-        Password::broker((string) config('fortify.passwords', 'users'))->sendResetLink([
-            'email' => $validated['email'],
-        ]);
 
         $this->resetErrorBag();
         $this->sent = true;

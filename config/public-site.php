@@ -36,6 +36,10 @@ return [
             'avif' => 'vendor/public-site/auth/login-workshop.avif',
             'webp' => 'vendor/public-site/auth/login-workshop.webp',
         ],
+        'password_confirmation' => [
+            'burst_attempts' => 5,
+            'hourly_attempts' => 30,
+        ],
         'password_reset' => [
             'burst_attempts' => 5,
             'hourly_attempts' => 10,

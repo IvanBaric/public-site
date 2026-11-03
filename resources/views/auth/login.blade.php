@@ -23,7 +23,7 @@
         <form method="POST" action="{{ route('login.store') }}" class="space-y-5" x-data="{ submitting: false }" x-on:submit="submitting = true">
             @csrf
 
-            <flux:input name="email" :label="__('public-site::public-site.auth.email')" :value="old('email')" type="email" autocomplete="email" placeholder="email@example.com" required autofocus />
+            <flux:input name="email" :label="__('public-site::public-site.auth.email')" :value="is_string(old('email')) ? old('email') : ''" type="email" autocomplete="email" placeholder="email@example.com" required autofocus />
 
             <div class="relative">
                 <flux:input name="password" :label="__('public-site::public-site.auth.password')" type="password" autocomplete="current-password" required viewable />

@@ -101,6 +101,11 @@ final class PublicSiteServiceProvider extends ServiceProvider
         config()->set('fortify.redirects.password-reset', $redirect);
         config()->set('fortify.lowercase_usernames', true);
         config()->set('fortify.limiters.login', 'public-site-login');
+        config()->set('fortify.middleware', array_values(array_unique([
+            ...(array) config('fortify.middleware', ['web']),
+            \IvanBaric\PublicSite\Http\Middleware\ValidatePasswordResetInput::class,
+            \IvanBaric\PublicSite\Http\Middleware\ProtectPasswordConfirmation::class,
+        ])));
     }
 
     private function configureAuthenticationRuntime(): void
@@ -121,9 +126,31 @@ final class PublicSiteServiceProvider extends ServiceProvider
         $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
         $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
 
+        RateLimiter::for('public-site-password-confirmation', static function (Request $request): array {
+            $actor = (string) $request->user()?->getAuthIdentifier();
+
+            return [
+                Limit::perMinute(max(1, (int) config('public-site.auth.password_confirmation.burst_attempts', 5)))
+                    ->by('burst:'.hash('sha256', $actor.'|'.$request->ip())),
+                Limit::perHour(max(1, (int) config('public-site.auth.password_confirmation.hourly_attempts', 30)))
+                    ->by('actor-hour:'.hash('sha256', $actor)),
+            ];
+        });
+
+        foreach (['public-site-password-reset-link', 'public-site-password-reset-token'] as $name) {
+            RateLimiter::for($name, \IvanBaric\PublicSite\Support\PasswordResetRateLimits::forRequest(...));
+        }
+
         RateLimiter::for('public-site-login', static function (Request $request): Limit {
+            $username = $request->input(Fortify::username());
+            if ($username !== null && ! is_string($username)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    Fortify::username() => __('Unesite ispravan podatak za prijavu.'),
+                ]);
+            }
+
             $key = Str::transliterate(
-                Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip(),
+                Str::lower((string) $username).'|'.$request->ip(),
             );
 
             return Limit::perMinute(5)->by($key);

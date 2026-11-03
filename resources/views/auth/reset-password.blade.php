@@ -18,7 +18,7 @@
             @csrf
             <input type="hidden" name="token" value="{{ request()->route('token') }}">
 
-            <flux:input name="email" :label="__('public-site::public-site.auth.email')" :value="request('email')" type="email" autocomplete="email" required />
+            <flux:input name="email" :label="__('public-site::public-site.auth.email')" :value="is_string(request('email')) ? request('email') : ''" type="email" autocomplete="email" required />
             <flux:input name="password" :label="__('public-site::public-site.auth.new_password')" type="password" autocomplete="new-password" required viewable />
             <flux:input name="password_confirmation" :label="__('public-site::public-site.auth.confirm_password')" type="password" autocomplete="new-password" required viewable />
 

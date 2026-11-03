@@ -19,8 +19,9 @@ final class ChangePasswordForm extends Form
     protected function rules(): array
     {
         return [
-            'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
+            'current_password' => ['bail', 'required', 'string', 'max:1024'],
+            'password' => ['bail', 'required', 'string', 'max:1024', Password::defaults(), 'confirmed'],
+            'password_confirmation' => ['bail', 'required', 'string', 'max:1024'],
         ];
     }
 

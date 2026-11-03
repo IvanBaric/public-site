@@ -14,11 +14,11 @@
         "illuminate/support": "^13.0",
         "illuminate/validation": "^13.0",
         "illuminate/view": "^13.0",
-        "ivanbaric/admin-ui": "^0.1.0",
-        "ivanbaric/corexis": "^0.1.0",
-        "ivanbaric/gallery": "^0.1.0",
-        "ivanbaric/pages": "^0.1.0",
-        "ivanbaric/velora": "^0.1.0",
+        "ivanbaric/admin-ui": "^0.1.5-rc.2",
+        "ivanbaric/corexis": "^0.1.9-rc.4",
+        "ivanbaric/gallery": "^0.1.5-rc.3",
+        "ivanbaric/pages": "^0.1.8-rc.3",
+        "ivanbaric/velora": "^0.1.2-rc.4",
         "laravel/fortify": "^1.37",
         "livewire/flux": "^2.0",
         "livewire/livewire": "^4.0",
@@ -33,42 +33,82 @@
         {
             "type": "path",
             "url": "../corexis",
-            "options": {"symlink": true, "versions": {"ivanbaric/corexis": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/corexis": "0.1.9-rc.4"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../admin-ui",
-            "options": {"symlink": true, "versions": {"ivanbaric/admin-ui": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/admin-ui": "0.1.5-rc.2"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../gallery",
-            "options": {"symlink": true, "versions": {"ivanbaric/gallery": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/gallery": "0.1.5-rc.3"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../language",
-            "options": {"symlink": true, "versions": {"ivanbaric/language": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/language": "0.1.2-rc.2"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../meta",
-            "options": {"symlink": true, "versions": {"ivanbaric/meta": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/meta": "0.1.1-rc.1"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../template-engine",
-            "options": {"symlink": true, "versions": {"ivanbaric/template-engine": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/template-engine": "0.1.1-rc.1"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../pages",
-            "options": {"symlink": true, "versions": {"ivanbaric/pages": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/pages": "0.1.8-rc.3"
+                }
+            }
         },
         {
             "type": "path",
             "url": "../velora",
-            "options": {"symlink": true, "versions": {"ivanbaric/velora": "0.1.0"}}
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "ivanbaric/velora": "0.1.2-rc.4"
+                }
+            }
         }
     ],
     "autoload": {

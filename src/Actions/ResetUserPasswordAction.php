@@ -18,7 +18,7 @@ final class ResetUserPasswordAction implements ResetsUserPasswords
     public function reset(CanResetPassword $user, array $input): void
     {
         Validator::make($input, [
-            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
+            'password' => ['bail', 'required', 'string', 'max:1024', Password::defaults(), 'confirmed'],
         ])->validate();
 
         $user->forceFill([
